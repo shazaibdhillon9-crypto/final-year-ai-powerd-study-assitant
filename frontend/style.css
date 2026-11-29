@@ -1,0 +1,4 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer base {body{@apply bg-slate-100 text-slate-900;} input,textarea,select{@apply border rounded p-2 w-full bg-white;} button{@apply bg-indigo-700 text-white rounded px-4 py-2 hover:bg-indigo-800;} h2{@apply text-xl font-semibold;}}
