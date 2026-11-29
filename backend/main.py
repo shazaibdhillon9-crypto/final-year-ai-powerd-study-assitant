@@ -171,3 +171,6 @@ from .academic import router as academic_router
 from .agent import router as agent_router
 app.include_router(academic_router)
 app.include_router(agent_router)
+
+from .reports import router as reports_router
+app.include_router(reports_router)

@@ -1,2 +1,4 @@
 # RAG evaluation
 Use an instructor-approved frozen JSONL set. Each row needs section, question, expected source identifiers (document/page), answerability and reference answer. Do not use synthetic examples as measured pilot results. Run both baseline and hybrid under the same model settings. Capture retrieval Recall@5 separately from generated citation precision; instructor rubric is required for grounded correctness. Report p95 latency, abstention, and course isolation. The current system has not met or been measured against any proposal KPI.
+
+Run from repository root: python -m scripts.evaluate_rag gold.jsonl results.json. This measures source-match precision as a proxy, not claim-level citation precision. Grounded correctness is deliberately left null for instructor scoring. Timing includes a separate retrieval call, so it is not the proposal's answer-only latency KPI.
