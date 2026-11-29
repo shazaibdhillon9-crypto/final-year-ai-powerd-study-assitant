@@ -31,6 +31,9 @@ def require(u, *roles):
     if u.role not in roles: raise HTTPException(403, "Role denied")
 
 def scope(s, u, section):
+    from .db import Record
+    record=s.get(Record,section)
+    if not record or record.kind!="section" or record.state!="published": raise HTTPException(404,"Section unavailable")
     if u.role == "admin": return
     if not s.query(Membership).filter_by(user_id=u.id, section=section).first():
         raise HTTPException(403, "Section denied")

@@ -100,7 +100,7 @@ def records(section:int=0,u=Depends(current),s:Session=Depends(db)):
     if u.role=="instructor":
         rows=[x for x in rows if x.kind not in {"study_plan","flashcards","practice"}]
     if u.role=="student":
-        rows=[x for x in rows if x.state=="published" and (x.kind not in PRIVATE or (x.owner==u.id if x.kind in PERSONAL else x.data.get("student_id")==u.id))]
+        rows=[x for x in rows if x.state=="published" and x.kind!="cqi" and (x.kind not in PRIVATE or (x.owner==u.id if x.kind in PERSONAL else x.data.get("student_id")==u.id))]
         rows=[pack(x) for x in rows]
         for x in rows:
             if x["kind"]=="quiz":

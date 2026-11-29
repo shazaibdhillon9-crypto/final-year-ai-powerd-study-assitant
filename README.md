@@ -19,7 +19,7 @@ The first embedding/reranking request downloads models; allow network access and
 - Standalone OBE formula helpers and unit tests.
 - Docker Compose and Nginx.
 
-## Known gaps before proposal acceptance
+## Original foundation gaps (partially addressed by advanced workflow update below)
 Typed linked academic entities, update/search/archive workflows, password reset, gradebook, quiz scoring, submission deadlines and rubrics, attendance corrections, personal study generation, notifications, persistent OBE mapping/evidence/CQI reports, role-scoped LLM agent, raw file/version management, true tokenizer-aware chunking, claim-level citation entailment, evaluation harness and approved gold set, Playwright/security/load testing, backups and pilot sign-off remain incomplete. Current generic records are scaffolding, not substitutes for these features. RAG threshold is provisional and must be calibrated. No performance or accuracy target has been verified.
 
 ## Tests
@@ -27,3 +27,5 @@ Run python -m pytest with dependencies installed. API and UI integration tests a
 
 ## Advanced workflow update
 Open a section to use the assessment builder, submissions, quiz scoring, grade release, gradebook, CLO approval and attainment, attendance and explicit AI tool panel. These use typed assessment tables rather than generic records. The agent is an explicit tool dispatcher, not autonomous model-driven planning. CI is configured but runtime results must be checked. See docs/production-readiness.md for remaining release gates.
+
+CSV report endpoints: /api/reports/{section}/{gradebook|attendance|attainment}.csv (Bearer token required). CQI drafts: POST /api/reports/cqi. Evaluation: python -m scripts.evaluate_rag gold.jsonl results.json. Do not commit private student records or evaluation datasets to this public repository.
