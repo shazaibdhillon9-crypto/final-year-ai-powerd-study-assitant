@@ -162,3 +162,9 @@ def attainment(items:list[Evidence],u=Depends(current)):
     require(u,"admin","instructor")
     if any(i.earned>i.available for i in items): raise HTTPException(422,"Earned exceeds available")
     return {"student_clo":student_clo([i.model_dump() for i in items])}
+
+
+from .academic import router as academic_router
+from .agent import router as agent_router
+app.include_router(academic_router)
+app.include_router(agent_router)
