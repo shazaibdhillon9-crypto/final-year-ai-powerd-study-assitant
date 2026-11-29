@@ -193,6 +193,7 @@ def gradebook(section:int,u=Depends(current),s:Session=Depends(db)):
     return out
 
 class Mapping(BaseModel):
+    plo_id:int|None=None
     plo:str=Field(min_length=1,max_length=30)
     weight:float=Field(gt=0,le=100)
 class OutcomeInput(BaseModel):
@@ -208,12 +209,16 @@ def outcome(a:OutcomeInput,u=Depends(current),s:Session=Depends(db)):
     require(u,"admin","instructor");section_access(s,u,a.section)
     if s.query(Outcome).filter_by(section=a.section,code=a.code,version=a.version).first(): raise HTTPException(409)
     if a.bloom not in {"remember","understand","apply","analyze","evaluate","create"}: raise HTTPException(422,"Invalid Bloom level")
+    from .program_obe import validate_mapping
+    validate_mapping(s,a.section,[m.model_dump() for m in a.mapping])
     x=Outcome(**a.model_dump());s.add(x);s.flush();audit(s,u,"outcome.create",{"id":x.id});s.commit();return {"id":x.id}
 @router.post("/outcomes/{oid}/approve")
 def approve(oid:int,c:Confirmation,u=Depends(current),s:Session=Depends(db)):
     require(u,"admin");x=s.get(Outcome,oid)
     if not x: raise HTTPException(404)
     if not c.confirmed: raise HTTPException(409,"Confirmation required")
+    from .program_obe import validate_mapping
+    validate_mapping(s,x.section,x.mapping)
     x.approved=True;audit(s,u,"outcome.approve",{"id":oid});s.commit();return {"ok":True}
 @router.get("/outcomes/{section}")
 def outcomes(section:int,u=Depends(current),s:Session=Depends(db)):
@@ -233,7 +238,7 @@ def attainment(section:int,u=Depends(current),s:Session=Depends(db)):
             for a in activities:
                 x=s.query(Submission).filter_by(activity=a.id,student=uid).first()
                 for i,q in enumerate(a.items):
-                    if q["clo"]==o.id: items.append({"earned":x.scores[i] if x and x.scores is not None else 0,"available":q["maximum"],"weight":q["contribution"]})
+                    if q.get("clo")==o.id: items.append({"earned":x.scores[i] if x and x.scores is not None else 0,"available":q["maximum"],"weight":q["contribution"]})
             vals.append({"student":uid,"value":student_clo(items)})
         available=[v["value"] for v in vals if v["value"] is not None]
         result=course_clo(available,o.threshold)

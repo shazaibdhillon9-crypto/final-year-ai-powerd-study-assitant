@@ -58,7 +58,7 @@ def enroll(a:Enroll,u=Depends(current),s:Session=Depends(db)):
     require(u,"admin")
     if not a.confirmed: raise HTTPException(409,"Confirmation required")
     sec=s.get(Record,a.section)
-    if not s.get(User,a.user_id) or not sec or sec.kind!="section": raise HTTPException(404)
+    if not s.get(User,a.user_id) or not sec or sec.kind!="section" or sec.state!="published": raise HTTPException(404)
     if not s.query(Membership).filter_by(user_id=a.user_id,section=a.section).first():
         s.add(Membership(user_id=a.user_id,section=a.section));audit(s,u,"enroll",a.model_dump());s.commit()
     return {"ok":True}
@@ -77,7 +77,9 @@ def pack(x): return {"id":x.id,"kind":x.kind,"section":x.section,"owner":x.owner
 
 @app.post("/api/records")
 def create(a:Item,u=Depends(current),s:Session=Depends(db)):
-    if a.kind in MASTER: require(u,"admin")
+    if a.kind in MASTER:
+        require(u,"admin")
+        if a.kind in {"program","semester","course","section","plo"}: raise HTTPException(422,"Use linked catalog or PLO workflow")
     elif a.kind in TEACH: require(u,"admin","instructor");scope(s,u,a.section)
     elif a.kind in PERSONAL: require(u,"student");scope(s,u,a.section)
     else: raise HTTPException(422,"Unknown record kind")
@@ -117,9 +119,12 @@ def transition(rid:int,a:Transition,u=Depends(current),s:Session=Depends(db)):
     require(u,"admin","instructor")
     x=s.get(Record,rid)
     if not x: raise HTTPException(404)
-    if x.kind in MASTER: require(u,"admin")
+    if x.kind in MASTER:
+        require(u,"admin")
+        if x.kind in {"program","semester","course","section"}: raise HTTPException(422,"Use catalog archive workflow")
     else: scope(s,u,x.section)
     if x.kind in PERSONAL: raise HTTPException(403)
+    if x.kind=="quiz" and a.state=="published" and "text" in x.data: raise HTTPException(422,"Convert AI draft to typed assessment before publishing")
     if x.state=="archived" and a.state=="published": raise HTTPException(409,"Archived record cannot be republished")
     if not a.confirmed or a.state not in {"published","archived","draft"}: raise HTTPException(409,"Explicit confirmation required")
     x.state=a.state;audit(s,u,"transition",{"id":rid,"state":a.state});s.commit();return pack(x)
@@ -174,3 +179,8 @@ app.include_router(agent_router)
 
 from .reports import router as reports_router
 app.include_router(reports_router)
+
+from .lms import router as lms_router
+from .program_obe import router as program_obe_router
+app.include_router(lms_router)
+app.include_router(program_obe_router)
