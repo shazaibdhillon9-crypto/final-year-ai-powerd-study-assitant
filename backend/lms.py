@@ -123,6 +123,9 @@ def mark_read(rid:int,u=Depends(current),s:Session=Depends(db)):
 def workspace(section:int,u=Depends(current),s:Session=Depends(db)):
     section_access(s,u,section)
     rows=s.query(Record).filter(Record.section==section,Record.kind.in_(CONTENT),Record.state=="published").all()
+    from .rag import allowed_documents
+    allowed=set(allowed_documents(s,section))
+    rows=[x for x in rows if not x.data.get("citations") or all(c.get("document_id") in allowed for c in x.data["citations"])]
     read={x.record_id for x in s.query(ReadState).filter_by(user_id=u.id)}
     materials=[pack(x) | {"read":x.id in read} for x in rows if x.kind in {"material","module"}]
     announcements=[pack(x) | {"read":x.id in read} for x in rows if x.kind=="announcement"]

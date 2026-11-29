@@ -103,6 +103,10 @@ def records(section:int=0,u=Depends(current),s:Session=Depends(db)):
         memberships=s.query(Membership.section).filter_by(user_id=u.id)
         rows=s.query(Record).filter(Record.kind=="section",Record.id.in_(memberships)).all()
     else: rows=s.query(Record).filter_by(section=section).all()
+    if section:
+        from .rag import allowed_documents
+        allowed=set(allowed_documents(s,section))
+        rows=[x for x in rows if not x.data.get("citations") or all(c.get("document_id") in allowed for c in x.data["citations"])]
     if u.role=="instructor":
         rows=[x for x in rows if x.kind not in {"study_plan","flashcards","practice"}]
     if u.role=="student":
@@ -132,6 +136,9 @@ def transition(rid:int,a:Transition,u=Depends(current),s:Session=Depends(db)):
     if x.kind=="quiz" and a.state=="published" and "text" in x.data: raise HTTPException(422,"Convert AI draft to typed assessment before publishing")
     if x.state=="archived" and a.state=="published": raise HTTPException(409,"Archived record cannot be republished")
     if not a.confirmed or a.state not in {"published","archived","draft"}: raise HTTPException(409,"Explicit confirmation required")
+    if a.state=="published" and x.data.get("citations"):
+        from .rag import allowed_documents
+        if any(c.get("document_id") not in set(allowed_documents(s,x.section)) for c in x.data["citations"]):raise HTTPException(409,"Source access changed")
     if x.kind=="material":
         from .documents import publication_guard
         publication_guard(s,x,a.state)

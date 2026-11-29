@@ -104,7 +104,7 @@ def proposal(s,u,a):
     refs=x.data.get("citations",[])
     if any(c.get("document_id") not in set(allowed_documents(s,a.section)) for c in refs):raise HTTPException(409,"Source access changed")
     p=Approval(owner=u.id,section=a.section,record_id=x.id,action="publish_announcement",expires=(datetime.now(timezone.utc)+timedelta(minutes=15)).isoformat(),payload={"title":x.data.get("title"),"data":x.data})
-    s.add(p);s.flush();return {"answer":"Review the announcement before publishing.","approval_id":p.id,"approval_state":"pending","preview":x.data.get("text") or x.data.get("description"),"record_id":x.id}
+    s.add(p);s.flush();return {"answer":"Review the announcement before publishing.","approval_id":p.id,"approval_state":"pending","preview":x.data.get("text") or x.data.get("description"),"record_id":x.id,"citations":refs}
 @router.post("/approvals/{aid}/confirm")
 def confirm(aid:int,a:Confirm,u=Depends(current),s:Session=Depends(db)):
     require(u,"admin","instructor")
