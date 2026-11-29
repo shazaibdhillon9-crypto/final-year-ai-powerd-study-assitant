@@ -97,6 +97,8 @@ def records(section:int=0,u=Depends(current),s:Session=Depends(db)):
         memberships=s.query(Membership.section).filter_by(user_id=u.id)
         rows=s.query(Record).filter(Record.kind=="section",Record.id.in_(memberships)).all()
     else: rows=s.query(Record).filter_by(section=section).all()
+    if u.role=="instructor":
+        rows=[x for x in rows if x.kind not in {"study_plan","flashcards","practice"}]
     if u.role=="student":
         rows=[x for x in rows if x.state=="published" and (x.kind not in PRIVATE or (x.owner==u.id if x.kind in PERSONAL else x.data.get("student_id")==u.id))]
         rows=[pack(x) for x in rows]
@@ -118,6 +120,7 @@ def transition(rid:int,a:Transition,u=Depends(current),s:Session=Depends(db)):
     if x.kind in MASTER: require(u,"admin")
     else: scope(s,u,x.section)
     if x.kind in PERSONAL: raise HTTPException(403)
+    if x.state=="archived" and a.state=="published": raise HTTPException(409,"Archived record cannot be republished")
     if not a.confirmed or a.state not in {"published","archived","draft"}: raise HTTPException(409,"Explicit confirmation required")
     x.state=a.state;audit(s,u,"transition",{"id":rid,"state":a.state});s.commit();return pack(x)
 

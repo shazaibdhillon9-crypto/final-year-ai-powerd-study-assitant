@@ -1,1 +1,1 @@
-export default {content:["./index.html","./src.jsx"],theme:{extend:{}},plugins:[]}
+export default {content:["./index.html","./*.jsx"],theme:{extend:{}},plugins:[]}

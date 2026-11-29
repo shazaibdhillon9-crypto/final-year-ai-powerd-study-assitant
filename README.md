@@ -24,3 +24,6 @@ Typed linked academic entities, update/search/archive workflows, password reset,
 
 ## Tests
 Run python -m pytest with dependencies installed. API and UI integration tests are still required.
+
+## Advanced workflow update
+Open a section to use the assessment builder, submissions, quiz scoring, grade release, gradebook, CLO approval and attainment, attendance and explicit AI tool panel. These use typed assessment tables rather than generic records. The agent is an explicit tool dispatcher, not autonomous model-driven planning. CI is configured but runtime results must be checked. See docs/production-readiness.md for remaining release gates.

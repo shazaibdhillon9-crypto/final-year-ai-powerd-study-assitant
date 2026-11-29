@@ -1,0 +1,2 @@
+# RAG evaluation
+Use an instructor-approved frozen JSONL set. Each row needs section, question, expected source identifiers (document/page), answerability and reference answer. Do not use synthetic examples as measured pilot results. Run both baseline and hybrid under the same model settings. Capture retrieval Recall@5 separately from generated citation precision; instructor rubric is required for grounded correctness. Report p95 latency, abstention, and course isolation. The current system has not met or been measured against any proposal KPI.
