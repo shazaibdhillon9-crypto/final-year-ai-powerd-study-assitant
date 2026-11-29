@@ -80,8 +80,12 @@ def create(a:Item,u=Depends(current),s:Session=Depends(db)):
     if a.kind in MASTER:
         require(u,"admin")
         if a.kind in {"program","semester","course","section","plo"}: raise HTTPException(422,"Use linked catalog or PLO workflow")
-    elif a.kind in TEACH: require(u,"admin","instructor");scope(s,u,a.section)
-    elif a.kind in PERSONAL: require(u,"student");scope(s,u,a.section)
+    elif a.kind in TEACH:
+        require(u,"admin","instructor");scope(s,u,a.section)
+        raise HTTPException(422,"Use dedicated LMS, assessment or outcome workflow")
+    elif a.kind in PERSONAL:
+        require(u,"student");scope(s,u,a.section)
+        raise HTTPException(422,"Use dedicated assessment or assistant workflow")
     else: raise HTTPException(422,"Unknown record kind")
     if a.kind not in MASTER:
         sec=s.get(Record,a.section)
@@ -124,6 +128,7 @@ def transition(rid:int,a:Transition,u=Depends(current),s:Session=Depends(db)):
         if x.kind in {"program","semester","course","section"}: raise HTTPException(422,"Use catalog archive workflow")
     else: scope(s,u,x.section)
     if x.kind in PERSONAL: raise HTTPException(403)
+    if x.kind in {"assignment","quiz"} and a.state=="published": raise HTTPException(422,"Convert draft to typed assessment before publishing")
     if x.kind=="quiz" and a.state=="published" and "text" in x.data: raise HTTPException(422,"Convert AI draft to typed assessment before publishing")
     if x.state=="archived" and a.state=="published": raise HTTPException(409,"Archived record cannot be republished")
     if not a.confirmed or a.state not in {"published","archived","draft"}: raise HTTPException(409,"Explicit confirmation required")

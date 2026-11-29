@@ -216,7 +216,7 @@ def outcome(a:OutcomeInput,u=Depends(current),s:Session=Depends(db)):
 def approve(oid:int,c:Confirmation,u=Depends(current),s:Session=Depends(db)):
     require(u,"admin");x=s.get(Outcome,oid)
     if not x: raise HTTPException(404)
-    if not c.confirmed: raise HTTPException(409,"Confirmation required")
+    if not c.confirmed or x.approved: raise HTTPException(409,"Draft and confirmation required")
     from .program_obe import validate_mapping
     validate_mapping(s,x.section,x.mapping)
     x.approved=True;audit(s,u,"outcome.approve",{"id":oid});s.commit();return {"ok":True}
