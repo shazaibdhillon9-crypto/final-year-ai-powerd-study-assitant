@@ -1,3 +1,5 @@
 # StudyOS interface
 The React UI has a responsive sidebar, role-aware navigation, persistent local color preference, separate academic pages, accessible form labels, focus states, real course metrics, a course directory, account provisioning and enrollment, audit log, announcement popover, CSV downloads, and source citation views. The visual identity is StudyOS; no external university logo or assets are used. Dashboard numbers come from accessible records, not fabricated demo metrics.
 Known UI limitations: announcements are section-local published records, not a push notification service; there is no institutional SSO, full browser QA, real-time chat streaming, or comprehensive user directory endpoint yet. Run npm build and perform browser workflow testing with real test accounts before release.
+
+The AI assistant now uses a separate conversational presentation with task suggestions, source cards and real report formatting. Conversation display is ephemeral; it does not send previous turns as model memory.
