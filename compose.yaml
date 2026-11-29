@@ -17,7 +17,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    volumes: [models:/root/.cache/huggingface]
+    volumes: [models:/root/.cache/huggingface, documents:/app/uploads]
   ollama:
     image: ollama/ollama
     volumes: [ollama:/root/.ollama]
@@ -28,4 +28,5 @@ services:
 volumes:
   dbdata:
   models:
+  documents:
   ollama:

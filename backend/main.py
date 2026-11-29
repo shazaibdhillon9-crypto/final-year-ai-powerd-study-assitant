@@ -132,6 +132,9 @@ def transition(rid:int,a:Transition,u=Depends(current),s:Session=Depends(db)):
     if x.kind=="quiz" and a.state=="published" and "text" in x.data: raise HTTPException(422,"Convert AI draft to typed assessment before publishing")
     if x.state=="archived" and a.state=="published": raise HTTPException(409,"Archived record cannot be republished")
     if not a.confirmed or a.state not in {"published","archived","draft"}: raise HTTPException(409,"Explicit confirmation required")
+    if x.kind=="material":
+        from .documents import publication_guard
+        publication_guard(s,x,a.state)
     x.state=a.state;audit(s,u,"transition",{"id":rid,"state":a.state});s.commit();return pack(x)
 
 @app.post("/api/sections/{section}/documents")
@@ -152,12 +155,14 @@ class Ask(BaseModel):
     section:int
     question:str=Field(min_length=1,max_length=4000)
     baseline:bool=False
+    document_ids:list[int]|None=Field(default=None,max_length=100)
+    clo:int|None=None
 
 @app.post("/api/ask")
 def ask(a:Ask,u=Depends(current),s:Session=Depends(db)):
     scope(s,u,a.section)
     from .rag import answer
-    result=answer(s,a.section,a.question,a.baseline)
+    result=answer(s,a.section,a.question,a.baseline,a.document_ids,a.clo)
     audit(s,u,"ask",{"section":a.section,"abstained":result["abstained"]});s.commit();return result
 
 @app.get("/api/audit")
@@ -189,3 +194,6 @@ from .lms import router as lms_router
 from .program_obe import router as program_obe_router
 app.include_router(lms_router)
 app.include_router(program_obe_router)
+
+from .documents import router as documents_router
+app.include_router(documents_router)
